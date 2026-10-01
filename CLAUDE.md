@@ -48,5 +48,4 @@ a page fade transition, and a slide in/out sidebar. Pushed to a private GitHub r
   translate silently does nothing. Always pair `translate-x-*` with `translate-y-0` (or vice versa).
 
 Next: wire the evals page in `web/src/main.tsx` (Settings → Evaluations) to `POST /api/evals/run`;
-that's the only item left from the original plan. `ponytail` plugin was installed at project scope
-(`.claude/settings.json`, uncommitted per user request) — takes effect next session.
+that's the only item left from the original plan.
