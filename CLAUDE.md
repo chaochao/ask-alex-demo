@@ -40,7 +40,7 @@ a page fade transition, and a slide in/out sidebar. Pushed to a private GitHub r
 - The installed `@mastra/core` (0.10.15) needs an actual `LanguageModelV1` object for `model`, not
   the bare `"provider/model"` string this repo's docs originally assumed. `ask-alex.ts` wires it
   through `@ai-sdk/openai`, pinned to `^1.3.24` specifically — later majors depend on
-  `@ai-sdk/provider` v2+/v4, which the installed `ai@4.x` runtime rejects. Model is `gpt-5-mini`,
+  `@ai-sdk/provider` v2+/v4, which the installed `ai@4.x` runtime rejects. Model is `gpt-5.4-mini` (`gpt-5-mini` was deprecated by OpenAI),
   set via `MODEL` in `.env`.
 - Tailwind v4's `translate-x-*` utility compiles to `translate: var(--tw-translate-x)
   var(--tw-translate-y))` — if you use `translate-x-*` without ever setting a `translate-y-*`

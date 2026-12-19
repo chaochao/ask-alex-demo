@@ -113,6 +113,6 @@ Rules:
   // our generated schemas don't do that, so the model is left unable to omit or null an optional
   // field and invents a value instead (observed: "null"/":null" strings, forced enum picks). This
   // was the root cause of the empty-answer/tool-loop bug — see DEVLOG 2026-09-17.
-  model: openai(process.env.MODEL ?? "gpt-5-mini", { structuredOutputs: false }),
+  model: openai(process.env.MODEL ?? "gpt-5.4-mini", { structuredOutputs: false }),
   tools: { ...tools, generate_interview_questions: generateInterviewQuestions },
 });
