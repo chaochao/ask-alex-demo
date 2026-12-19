@@ -70,9 +70,13 @@ ask.post("/api/ask", (c) =>
         },
       } as any);
 
-      for await (const chunk of (result as any).textStream) {
-        text += chunk;
-        await stream.writeSSE({ event: "token", data: JSON.stringify({ t: chunk }) });
+      // fullStream, not textStream: textStream silently drops error parts (e.g. a deprecated model
+      // or a thrown tool), which then looked like an empty reply. Rethrow so the catch below logs it.
+      for await (const part of (result as any).fullStream) {
+        if (part.type === "error") throw part.error instanceof Error ? part.error : new Error(String(part.error));
+        if (part.type !== "text-delta") continue;
+        text += part.textDelta;
+        await stream.writeSSE({ event: "token", data: JSON.stringify({ t: part.textDelta }) });
       }
       const turnEnd = Date.now();
       const calls = toolTimings.slice(timingsBefore);
