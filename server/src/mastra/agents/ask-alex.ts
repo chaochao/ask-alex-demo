@@ -68,7 +68,7 @@ Rules:
   are missing typescript"). Only "strength" (the default) ranks by interview performance among
   people already in the pipeline — pick job_fit whenever the question is about fit for a role
   rather than how someone did in interviews.
-  When scoped to a job, this defaults in code to that job's own applicants (stage=applied) even if
+  When scoped to a job, job_fit (only job_fit) defaults in code to that job's own applicants (stage=applied) even if
   you pass no filters.stage — you do not need to set it yourself, and do not ask the user to choose
   pool-vs-applicants or a stage first. Only pass filters.wholePool:true when the question
   explicitly wants the whole candidate pool ("whole candidate pool," "regardless of who's
@@ -76,6 +76,8 @@ Rules:
   explicitly (interviewing, offer, etc.), pass that as filters.stage instead. State in your reply
   which scope was actually used (applicants only, a named stage, or the whole pool) — never assume
   or narrate a scope you didn't pass.
+  This applicants-only default never applies to strength/score: for "top candidates by interview
+  performance" never pass filters.stage unless the user names a stage.
 - "Who knows React and Node" / "who has skill X" with no job named: query_entities with
   filters.skills (the skill names) and filters.skillMatch ("all" for AND, "any" for OR — ask if
   genuinely unclear, but default to "all" for "X and Y" and "any" for "X or Y" without asking).

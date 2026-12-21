@@ -6,7 +6,7 @@ import cases from "./cases.json" with { type: "json" };
 type Case = {
   id: string; question?: string; turns?: string[]; pageContextEntity?: string;
   expect: { tools?: string[]; metric?: string; behavior?: string; answerContains?: string[];
-    numberFromSql?: string; tolerance?: number; countEquals?: number;
+    numberFromSql?: string; tolerance?: number; namesFromSql?: string; countEquals?: number;
     statesRankingRule?: boolean; statesDateRange?: boolean };
 };
 
@@ -94,6 +94,14 @@ async function main() {
       const nums = [...answer.matchAll(/\d+(?:\.\d+)?/g)].map((m) => Number(m[0]));
       const hit = nums.some((n) => Math.abs(n - truth) <= (c.expect.tolerance ?? 0.05));
       if (!hit) failures.push(`answer has no number within ${c.expect.tolerance ?? 0.05} of ${truth} (got ${nums.join(", ")})`);
+    }
+    if (c.expect.namesFromSql) {
+      // Ground truth from the DB, compared in order against the rows query_entities returned —
+      // those rows are what the UI renders as candidate cards; the prose reply may not list names.
+      const truth = (await db.$queryRawUnsafe<any[]>(c.expect.namesFromSql)).map((r) => String(r.name));
+      const res = [...toolResults].reverse().find((r) => r.toolName === "query_entities");
+      const got = (res?.result?.rows ?? []).slice(0, truth.length).map((r: any) => r.label);
+      if (got.join("|") !== truth.join("|")) failures.push(`rows [${got.join(", ")}] != truth [${truth.join(", ")}]`);
     }
     if (c.expect.countEquals) {
       // Count the generate_interview_questions tool's actual result, not the prose reply —

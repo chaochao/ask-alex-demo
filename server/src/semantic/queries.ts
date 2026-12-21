@@ -108,7 +108,7 @@ async function rankCandidatesByFit(f: Filters, limit: number) {
   const reqs = await db.jobSkill.findMany({ where: { jobId: resolvedJobId }, include: { skill: true } });
   let sortDefinition = "required skills met (full credit if years meet the job's minimum, "
     + "partial credit if under, weighted 3x), plus nice-to-have skills present (weighted 1x), "
-    + "as a percent of the maximum possible — independent of whether they've applied";
+    + "as a percent of the maximum possible, ties broken by last name — independent of whether they've applied";
   if (stage) sortDefinition += `, restricted to candidates with an application to this job in the '${stage}' stage`;
   if (reqs.length === 0) return { rows: [], total: 0, resolved: { company: resolvedCompany, window: null, sortDefinition, asOf: asOf(), ambiguous: [] as string[] } };
 
@@ -143,7 +143,7 @@ async function rankCandidatesByFit(f: Filters, limit: number) {
     ${joinSql}
     ${whereSql}
     GROUP BY c.id
-    ORDER BY earned DESC
+    ORDER BY earned DESC, c.lastName ASC, c.firstName ASC
     ${limitSql}`, ...params);
 
   const theirSkills = await db.candidateSkill.findMany({ where: { candidateId: { in: scored.map((r) => r.id) } } });
@@ -288,8 +288,8 @@ export async function runEntityQuery(input: {
   // top-N answer is trivial to eyeball-verify. Restore `${STAGE_RANK} DESC, ` as the leading term
   // to bring stage-first ranking back.
   const ORDER: Record<string, string> = {
-    strength: `f.scoreRaw DESC, i.completedAt DESC`,
-    score: `f.scoreRaw DESC, i.completedAt DESC`,
+    strength: `f.scoreRaw DESC, i.completedAt DESC, c.lastName ASC, c.firstName ASC`,
+    score: `f.scoreRaw DESC, i.completedAt DESC, c.lastName ASC, c.firstName ASC`,
     most_recent_interview: `i.completedAt DESC`,
     years_experience: `c.yearsExperience DESC`,
     applied_at: `a.appliedAt DESC`,
